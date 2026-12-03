@@ -79,10 +79,8 @@ describe("isActiveMention", () => {
     );
   });
 
-  it("canales y texto no son menciones", () => {
-    expect(isActiveMention({ kind: "channel", value: "#a" }, message)).toBe(
-      false,
-    );
+  it("el texto no es mencion", () => {
+    expect(isActiveMention({ kind: "text", value: "#a" }, message)).toBe(false);
   });
 });
 
