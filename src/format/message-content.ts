@@ -8,16 +8,15 @@ import {
 
 /**
  * Un pedazo del texto de un mensaje. Las menciones (`<@id>`, `<@&id>`,
- * `@everyone`) y las referencias a canales (`#canal`) se pintan resaltadas, los
- * emojis personalizados (`<:nombre:id>`) se dibujan con su imagen, y el resto
- * va tal cual. `value` es siempre el texto original del pedazo.
+ * `@everyone`) se pintan resaltadas, los emojis personalizados
+ * (`<:nombre:id>`) se dibujan con su imagen, y el resto va tal cual. `value` es
+ * siempre el texto original del pedazo.
  */
 export type MessageToken =
   | { kind: "text"; value: string }
   | { kind: "user"; value: string; id: string }
   | { kind: "role"; value: string; id: string }
   | { kind: "everyone"; value: string }
-  | { kind: "channel"; value: string }
   | {
       kind: "custom_emoji";
       value: string;
@@ -28,29 +27,26 @@ export type MessageToken =
 
 /**
  * Cada alternativa, en orden de grupo: rol (1), usuario (2), `@everyone` (3 y
- * 4: el caracter anterior y la mencion), `#canal` (5 y 6) y el emoji
- * personalizado (7, 8 y 9: la marca de animado, el nombre y el id).
+ * 4: el caracter anterior y la mencion) y el emoji personalizado (5, 6 y 7: la
+ * marca de animado, el nombre y el id).
  *
  * `@everyone` no puede ir pegado a una letra, a otro `@`, `&` o `<` (igual que
- * en `messaging`). `#canal` va al principio del texto o despues de un espacio.
- * Las letras acentuadas van como rango y no con `\p{L}`: asi no dependemos del
- * soporte de Unicode property escapes en Hermes.
+ * en `messaging`).
  */
 const TOKEN_PATTERN = new RegExp(
   [
     ROLE_TOKEN_SOURCE,
     USER_TOKEN_SOURCE,
     `(^|[^\\w@&<])(${EVERYONE_MENTION})(?![\\w-])`,
-    "(^|\\s)#([\\wÀ-ſ.-]*[\\wÀ-ſ-])",
     CUSTOM_EMOJI_TOKEN_SOURCE,
   ].join("|"),
   "g",
 );
 
 /**
- * Parte el texto en `MessageToken`s. No valida que la mencion o el canal
- * existan ni que valgan: eso lo decide quien dibuja con los campos `mentions`,
- * `mention_roles` y `mention_everyone` del mensaje.
+ * Parte el texto en `MessageToken`s. No valida que la mencion exista ni que
+ * valga: eso lo decide quien dibuja con los campos `mentions`, `mention_roles`
+ * y `mention_everyone` del mensaje.
  */
 export function tokenizeMessageContent(content: string): MessageToken[] {
   const tokens: MessageToken[] = [];
@@ -71,8 +67,6 @@ export function tokenizeMessageContent(content: string): MessageToken[] {
       userId,
       everyoneLead,
       everyone,
-      channelLead,
-      channel,
       emojiAnimated,
       emojiName,
       emojiId,
@@ -97,13 +91,6 @@ export function tokenizeMessageContent(content: string): MessageToken[] {
         { kind: "everyone", value: everyone },
         start,
         start + everyone.length,
-      );
-    } else if (channel) {
-      const start = index + (channelLead?.length ?? 0);
-      push(
-        { kind: "channel", value: `#${channel}` },
-        start,
-        index + whole.length,
       );
     } else if (emojiId) {
       push(

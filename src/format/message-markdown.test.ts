@@ -134,11 +134,10 @@ describe("parseMessageInline", () => {
     ]);
   });
 
-  it("@everyone y #canal siguen siendo tokens", () => {
+  it("@everyone sigue siendo token", () => {
     expect(parseMessageInline("*@everyone* mira #general")).toEqual([
       { kind: "italic", children: [{ kind: "everyone", value: "@everyone" }] },
-      text(" mira "),
-      { kind: "channel", value: "#general" },
+      text(" mira #general"),
     ]);
   });
 
@@ -299,9 +298,9 @@ describe("parseMessageMarkdown", () => {
     ]);
   });
 
-  it("sin espacio despues del # no es titulo, es canal", () => {
+  it("sin espacio despues del # no es titulo", () => {
     expect(parseMessageMarkdown("#general")).toEqual([
-      { kind: "paragraph", children: [{ kind: "channel", value: "#general" }] },
+      { kind: "paragraph", children: [text("#general")] },
     ]);
   });
 

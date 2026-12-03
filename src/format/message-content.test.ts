@@ -66,29 +66,17 @@ describe("tokenizeMessageContent", () => {
     ]);
   });
 
-  it("separa las referencias a canales", () => {
+  it("#canal queda como texto", () => {
     expect(tokenizeMessageContent("revisá #anuncios ya")).toEqual([
-      { kind: "text", value: "revisá " },
-      { kind: "channel", value: "#anuncios" },
-      { kind: "text", value: " ya" },
-    ]);
-  });
-
-  it("deja afuera el punto final de un canal", () => {
-    expect(tokenizeMessageContent("mirá #anuncios.")).toEqual([
-      { kind: "text", value: "mirá " },
-      { kind: "channel", value: "#anuncios" },
-      { kind: "text", value: "." },
+      { kind: "text", value: "revisá #anuncios ya" },
     ]);
   });
 
   it("mezcla varias menciones en un mensaje", () => {
-    const kinds = tokenizeMessageContent(
-      `<@a1> <@&${ROLE_ID}> @everyone #general`,
-    )
+    const kinds = tokenizeMessageContent(`<@a1> <@&${ROLE_ID}> @everyone`)
       .filter((token) => token.kind !== "text")
       .map((token) => token.kind);
-    expect(kinds).toEqual(["user", "role", "everyone", "channel"]);
+    expect(kinds).toEqual(["user", "role", "everyone"]);
   });
 });
 
